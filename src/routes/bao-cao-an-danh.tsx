@@ -1,6 +1,6 @@
 import { createFileRoute } from "@tanstack/react-router";
 import { useServerFn } from "@tanstack/react-start";
-import { useState } from "react";
+import { useRef, useState } from "react";
 import { toast } from "sonner";
 import { ShieldAlert } from "lucide-react";
 import { PageShell } from "@/components/PageShell";
@@ -27,6 +27,13 @@ export const Route = createFileRoute("/bao-cao-an-danh")({
         name: "description",
         content: "Gửi báo cáo sự việc ẩn danh tới thầy cô tư vấn mà không cần đăng nhập.",
       },
+      { property: "og:type", content: "website" },
+      { name: "twitter:card", content: "summary" },
+      { property: "og:title", content: "Báo cáo ẩn danh | THCS & THPT Phạm Văn Đồng" },
+      {
+        property: "og:description",
+        content: "Gửi thông tin sự việc cần hỗ trợ tới thầy cô mà không cần đăng nhập.",
+      },
     ],
   }),
   component: AnonymousReportPage,
@@ -34,6 +41,7 @@ export const Route = createFileRoute("/bao-cao-an-danh")({
 
 function AnonymousReportPage() {
   const submitReport = useServerFn(submitAnonymousReport);
+  const honeypotRef = useRef<HTMLInputElement>(null);
   const [incidentType, setIncidentType] = useState(INCIDENT_TYPES[0]!);
   const [occurredAt, setOccurredAt] = useState("");
   const [location, setLocation] = useState("");
@@ -58,6 +66,7 @@ function AnonymousReportPage() {
           location: location.trim() || undefined,
           description: description.trim(),
           severity: severity as "low" | "medium" | "high",
+          website: honeypotRef.current?.value ?? "",
         },
       });
 
@@ -90,6 +99,15 @@ function AnonymousReportPage() {
           </CardHeader>
           <CardContent>
             <form className="space-y-4" onSubmit={handleSubmit}>
+              <div aria-hidden="true" className="absolute -left-[10000px] h-px w-px overflow-hidden">
+                <Label htmlFor="anonymous-website">Website</Label>
+                <Input
+                  id="anonymous-website"
+                  ref={honeypotRef}
+                  autoComplete="off"
+                  tabIndex={-1}
+                />
+              </div>
               <div className="space-y-2">
                 <Label>Loại sự việc</Label>
                 <Select value={incidentType} onValueChange={setIncidentType}>
