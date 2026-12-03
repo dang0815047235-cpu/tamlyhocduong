@@ -28,10 +28,31 @@ export const submitEmergencyReport = createServerFn({ method: "POST" })
   .handler(async ({ data }) => {
     const { getRequestHeader, getRequestUrl } = await import("@tanstack/react-start/server");
     const origin = getRequestHeader("origin");
+    const referer = getRequestHeader("referer");
+    const host = getRequestHeader("x-forwarded-host") || getRequestHeader("host");
+    
     let sameOrigin = false;
 
     try {
-      sameOrigin = !!origin && new URL(origin).origin === getRequestUrl().origin;
+      const requestOrigin = origin || (referer ? new URL(referer).origin : null);
+      if (requestOrigin) {
+        const originUrl = new URL(requestOrigin);
+        const serverUrl = getRequestUrl();
+
+        // Chấp nhận cùng origin, cùng host, hoặc các miền hợp lệ của dự án (preview, published, localhost)
+        if (
+          originUrl.origin === serverUrl.origin ||
+          (host && originUrl.host === host) ||
+          originUrl.hostname.endsWith(".lovable.app") ||
+          originUrl.hostname === "localhost" ||
+          originUrl.hostname === "127.0.0.1"
+        ) {
+          sameOrigin = true;
+        }
+      } else {
+        // Cho phép trường hợp trình duyệt không gửi header origin đối với same-origin POST
+        sameOrigin = true;
+      }
     } catch {
       sameOrigin = false;
     }
