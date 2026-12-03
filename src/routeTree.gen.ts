@@ -11,7 +11,6 @@
 import { Route as rootRouteImport } from './routes/__root'
 import { Route as IndexRouteImport } from './routes/index'
 import { Route as AuthenticatedRouteRouteImport } from './routes/_authenticated/route'
-import { Route as BaoCaoAnDanhRouteImport } from './routes/bao-cao-an-danh'
 import { Route as DangNhapRouteImport } from './routes/dang-nhap'
 import { Route as DatLaiMatKhauRouteImport } from './routes/dat-lai-mat-khau'
 import { Route as ThuVienRouteImport } from './routes/thu-vien'
@@ -31,11 +30,6 @@ const IndexRoute = IndexRouteImport.update({
 } as any)
 const AuthenticatedRouteRoute = AuthenticatedRouteRouteImport.update({
   id: '/_authenticated',
-  getParentRoute: () => rootRouteImport,
-} as any)
-const BaoCaoAnDanhRoute = BaoCaoAnDanhRouteImport.update({
-  id: '/bao-cao-an-danh',
-  path: '/bao-cao-an-danh',
   getParentRoute: () => rootRouteImport,
 } as any)
 const DangNhapRoute = DangNhapRouteImport.update({
@@ -97,7 +91,6 @@ const ApiPublicWeeklyReportsRoute = ApiPublicWeeklyReportsRouteImport.update({
 
 export interface FileRoutesByFullPath {
   '/': typeof IndexRoute
-  '/bao-cao-an-danh': typeof BaoCaoAnDanhRoute
   '/dang-nhap': typeof DangNhapRoute
   '/dat-lai-mat-khau': typeof DatLaiMatKhauRoute
   '/thu-vien': typeof ThuVienRoute
@@ -112,7 +105,6 @@ export interface FileRoutesByFullPath {
 }
 export interface FileRoutesByTo {
   '/': typeof IndexRoute
-  '/bao-cao-an-danh': typeof BaoCaoAnDanhRoute
   '/dang-nhap': typeof DangNhapRoute
   '/dat-lai-mat-khau': typeof DatLaiMatKhauRoute
   '/thu-vien': typeof ThuVienRoute
@@ -129,7 +121,6 @@ export interface FileRoutesById {
   __root__: typeof rootRouteImport
   '/': typeof IndexRoute
   '/_authenticated': typeof AuthenticatedRouteRouteWithChildren
-  '/bao-cao-an-danh': typeof BaoCaoAnDanhRoute
   '/dang-nhap': typeof DangNhapRoute
   '/dat-lai-mat-khau': typeof DatLaiMatKhauRoute
   '/thu-vien': typeof ThuVienRoute
@@ -146,7 +137,6 @@ export interface FileRouteTypes {
   fileRoutesByFullPath: FileRoutesByFullPath
   fullPaths:
     | '/'
-    | '/bao-cao-an-danh'
     | '/dang-nhap'
     | '/dat-lai-mat-khau'
     | '/thu-vien'
@@ -161,7 +151,6 @@ export interface FileRouteTypes {
   fileRoutesByTo: FileRoutesByTo
   to:
     | '/'
-    | '/bao-cao-an-danh'
     | '/dang-nhap'
     | '/dat-lai-mat-khau'
     | '/thu-vien'
@@ -177,7 +166,6 @@ export interface FileRouteTypes {
     | '__root__'
     | '/'
     | '/_authenticated'
-    | '/bao-cao-an-danh'
     | '/dang-nhap'
     | '/dat-lai-mat-khau'
     | '/thu-vien'
@@ -194,7 +182,6 @@ export interface FileRouteTypes {
 export interface RootRouteChildren {
   IndexRoute: typeof IndexRoute
   AuthenticatedRouteRoute: typeof AuthenticatedRouteRouteWithChildren
-  BaoCaoAnDanhRoute: typeof BaoCaoAnDanhRoute
   DangNhapRoute: typeof DangNhapRoute
   DatLaiMatKhauRoute: typeof DatLaiMatKhauRoute
   ThuVienRoute: typeof ThuVienRoute
@@ -215,13 +202,6 @@ declare module '@tanstack/react-router' {
       path: ''
       fullPath: '/'
       preLoaderRoute: typeof AuthenticatedRouteRouteImport
-      parentRoute: typeof rootRouteImport
-    }
-    '/bao-cao-an-danh': {
-      id: '/bao-cao-an-danh'
-      path: '/bao-cao-an-danh'
-      fullPath: '/bao-cao-an-danh'
-      preLoaderRoute: typeof BaoCaoAnDanhRouteImport
       parentRoute: typeof rootRouteImport
     }
     '/dang-nhap': {
@@ -330,7 +310,6 @@ const AuthenticatedRouteRouteWithChildren =
 const rootRouteChildren: RootRouteChildren = {
   IndexRoute: IndexRoute,
   AuthenticatedRouteRoute: AuthenticatedRouteRouteWithChildren,
-  BaoCaoAnDanhRoute: BaoCaoAnDanhRoute,
   DangNhapRoute: DangNhapRoute,
   DatLaiMatKhauRoute: DatLaiMatKhauRoute,
   ThuVienRoute: ThuVienRoute,

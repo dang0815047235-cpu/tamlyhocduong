@@ -8,7 +8,6 @@ import { Button } from "@/components/ui/button";
 import { Input } from "@/components/ui/input";
 import { Label } from "@/components/ui/label";
 import { Textarea } from "@/components/ui/textarea";
-import { Switch } from "@/components/ui/switch";
 import { Badge } from "@/components/ui/badge";
 import { Card, CardContent, CardDescription, CardHeader, CardTitle } from "@/components/ui/card";
 import {
@@ -28,12 +27,12 @@ export const Route = createFileRoute("/_authenticated/bao-cao")({
       { title: "Báo cáo sự việc cần hỗ trợ | THCS & THPT Phạm Văn Đồng" },
       {
         name: "description",
-        content: "Biểu mẫu gửi báo cáo sự việc cần hỗ trợ tới thầy cô, có tùy chọn gửi ẩn danh.",
+        content: "Biểu mẫu gửi báo cáo sự việc cần hỗ trợ tới thầy cô.",
       },
       { property: "og:type", content: "website" },
       { name: "twitter:card", content: "summary" },
       { property: "og:title", content: "Báo cáo sự việc cần hỗ trợ" },
-      { property: "og:description", content: "Học sinh có thể gửi báo cáo bằng tài khoản hoặc ẩn danh." },
+      { property: "og:description", content: "Học sinh gửi báo cáo sự việc cần hỗ trợ tới thầy cô." },
     ],
   }),
   component: ReportPage,
@@ -48,7 +47,6 @@ function ReportPage() {
   const [location, setLocation] = useState("");
   const [description, setDescription] = useState("");
   const [severity, setSeverity] = useState("medium");
-  const [anonymous, setAnonymous] = useState(false);
 
   const { data: mine } = useQuery({
     queryKey: ["reports", "mine", user?.id],
@@ -66,9 +64,10 @@ function ReportPage() {
 
   const submit = useMutation({
     mutationFn: async () => {
+      if (!user) throw new Error("Bạn cần đăng nhập để gửi báo cáo này.");
       const { error } = await supabase.from("reports").insert({
-        reporter_id: anonymous ? null : user!.id,
-        is_anonymous: anonymous,
+        reporter_id: user.id,
+        is_anonymous: false,
         incident_type: incidentType,
         occurred_at: occurredAt.trim() || null,
         location: location.trim() || null,
@@ -90,7 +89,7 @@ function ReportPage() {
   return (
     <PageShell
       title="Báo cáo sự việc cần hỗ trợ"
-      description="Hãy kể lại sự việc để thầy cô nắm được và hỗ trợ kịp thời. Bạn có thể chọn gửi ẩn danh."
+      description="Hãy kể lại sự việc để thầy cô nắm được và hỗ trợ kịp thời. Báo cáo khẩn cấp có thể gửi nhanh bằng nút đỏ ở góc màn hình."
     >
       <div className="grid gap-6 lg:grid-cols-2">
         <Card>
@@ -177,17 +176,6 @@ function ReportPage() {
                     ))}
                   </SelectContent>
                 </Select>
-              </div>
-
-              <div className="flex items-start gap-3 rounded-2xl bg-muted p-3">
-                <Switch id="anon" checked={anonymous} onCheckedChange={setAnonymous} />
-                <div>
-                  <Label htmlFor="anon">Gửi ẩn danh</Label>
-                  <p className="text-xs text-muted-foreground">
-                    Thầy cô sẽ không biết ai gửi. Lưu ý: báo cáo ẩn danh sẽ không hiện trong danh sách theo
-                    dõi của bạn.
-                  </p>
-                </div>
               </div>
 
               <Button type="submit" disabled={submit.isPending}>

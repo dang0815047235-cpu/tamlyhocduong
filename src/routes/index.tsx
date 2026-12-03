@@ -55,7 +55,7 @@ const supports = [
   {
     icon: ShieldAlert,
     title: "Báo cáo sự việc",
-    desc: "Gửi thông tin về một sự việc cần hỗ trợ. Bạn có thể chọn gửi ẩn danh.",
+    desc: "Gửi thông tin về một sự việc cần thầy cô hỗ trợ.",
     to: "/bao-cao" as const,
   },
   {

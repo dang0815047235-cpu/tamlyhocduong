@@ -13,3 +13,4 @@
 - Resolve booking choices via the approved-teacher database function on each booking and refresh the list periodically, so revoked teachers cannot accept new requests.
 - Keep account activity on the authenticated account route and query each person's check-ins and appointments with their signed-in session, so private history stays scoped to its owner.
 - Weekly reports are generated server-side by a bounded, locked job (cron route + teacher-triggered server fn) using the admin client; chat logs are owner-only and never readable by teachers directly.
+- Keep public emergency reports in a same-origin-validated server function and mount their launcher in the root layout so it remains available before sign-in.

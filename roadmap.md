@@ -1,7 +1,7 @@
 # Roadmap
 
 - [x] Cơ sở dữ liệu, đăng nhập, trang chủ, thư viện, chatbot, kiểm tra cảm xúc, đặt lịch, báo cáo
-- [x] Thêm mục gửi báo cáo ẩn danh công khai, không cần đăng nhập; giữ nguyên trang báo cáo hiện tại và kiểm tra dữ liệu ở máy chủ
+- [x] Thay trang gửi báo cáo ẩn danh riêng bằng bong bóng Báo cáo khẩn cấp công khai, gửi nhanh không cần đăng nhập
 - [x] Bảng điều khiển giáo viên (thống kê, lịch hẹn, hộp thư báo cáo, quản lý bài viết)
 - [x] Chatbot: trả lời bằng AI Gemini khi không khớp từ khóa (giữ nhận diện khẩn cấp)
 - [x] Kiểm tra câu trả lời AI Gemini thành công trên bản xem trước

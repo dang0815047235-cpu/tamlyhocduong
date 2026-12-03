@@ -12,7 +12,6 @@ const studentLinks = [
   { to: "/kiem-tra-cam-xuc", label: "Kiểm tra cảm xúc" },
   { to: "/dat-lich", label: "Đặt lịch" },
   { to: "/bao-cao", label: "Báo cáo" },
-  { to: "/bao-cao-an-danh", label: "Báo cáo ẩn danh" },
   { to: "/thu-vien", label: "Thư viện" },
 ] as const;
 
