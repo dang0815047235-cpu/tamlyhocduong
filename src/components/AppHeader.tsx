@@ -1,6 +1,6 @@
 import { Link, useNavigate } from "@tanstack/react-router";
 import { useState } from "react";
-import { HeartHandshake, Menu, X, LogOut, Bell, HelpCircle } from "lucide-react";
+import { Menu, X, LogOut, Bell, HelpCircle } from "lucide-react";
 import { useQuery } from "@tanstack/react-query";
 import { supabase } from "@/integrations/supabase/client";
 import { useAuth } from "@/hooks/use-auth";
@@ -53,9 +53,11 @@ export function AppHeader() {
       <header className="sticky top-0 z-40 border-b border-border/70 bg-card/90 backdrop-blur">
         <div className="mx-auto flex max-w-6xl items-center gap-3 px-4 py-3">
           <Link to="/" className="flex items-center gap-2">
-            <span className="flex size-9 items-center justify-center rounded-2xl bg-primary text-primary-foreground">
-              <HeartHandshake className="size-5" />
-            </span>
+            <img
+              src="/logo.png"
+              alt="Logo trường"
+              className="size-9 rounded-xl object-contain bg-background"
+            />
             <span className="leading-tight">
               <span className="block text-sm font-bold">Trợ lý tâm lý học đường</span>
               <span className="block text-xs text-muted-foreground">THCS &amp; THPT Phạm Văn Đồng</span>
@@ -63,27 +65,27 @@ export function AppHeader() {
           </Link>
 
           <nav className="ml-auto hidden items-center gap-1 lg:flex">
-  {/* Nút Hướng dẫn đặt đầu tiên, trước Trang chủ */}
-  <button
-    type="button"
-    onClick={() => setGuideOpen(true)}
-    className="inline-flex items-center gap-1.5 rounded-full bg-primary/10 px-3.5 py-1.5 text-sm font-semibold text-primary transition-colors hover:bg-primary/20"
-  >
-    <HelpCircle className="size-4" />
-    <span>Hướng dẫn</span>
-  </button>
+            {/* Nút Hướng dẫn */}
+            <button
+              type="button"
+              onClick={() => setGuideOpen(true)}
+              className="inline-flex items-center gap-1.5 rounded-full bg-primary/10 px-3.5 py-1.5 text-sm font-semibold text-primary transition-colors hover:bg-primary/20"
+            >
+              <HelpCircle className="size-4" />
+              <span>Hướng dẫn</span>
+            </button>
 
-  {links.map((l) => (
-    <Link
-      key={l.to}
-      to={l.to}
-      className="rounded-full px-3 py-1.5 text-sm font-medium text-muted-foreground transition-colors hover:bg-secondary hover:text-foreground"
-      activeProps={{ className: "bg-secondary text-foreground" }}
-      activeOptions={{ exact: l.to === "/" }}
-    >
-      {l.label}
-    </Link>
-  ))}
+            {links.map((l) => (
+              <Link
+                key={l.to}
+                to={l.to}
+                className="rounded-full px-3 py-1.5 text-sm font-medium text-muted-foreground transition-colors hover:bg-secondary hover:text-foreground"
+                activeProps={{ className: "bg-secondary text-foreground" }}
+                activeOptions={{ exact: l.to === "/" }}
+              >
+                {l.label}
+              </Link>
+            ))}
           </nav>
 
           <div className="ml-auto flex items-center gap-2 lg:ml-2">
