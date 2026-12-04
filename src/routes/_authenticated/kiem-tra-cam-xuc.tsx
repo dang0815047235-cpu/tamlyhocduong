@@ -114,28 +114,64 @@ function QuizPage() {
           ? "Thang DASS-21 chuẩn khoa học gồm 21 câu, mất khoảng 7 phút. Hãy chọn phương án đúng nhất với bạn trong tuần gần đây."
           : "Hãy chọn phương án đúng nhất với bạn trong hai tuần gần đây. Bài gồm 20 câu, mất khoảng 5 phút."
       }
+    {/* Bộ chọn 2 bài kiểm tra thiết kế dạng thẻ to rõ */}
+<div className="mb-6 space-y-2">
+  <p className="text-sm font-semibold text-foreground">
+    Chọn bài kiểm tra phù hợp với bạn:
+  </p>
+  <div className="grid grid-cols-1 gap-3 sm:grid-cols-2">
+    {/* Thẻ 1: Bài ngắn 20 câu */}
+    <button
+      type="button"
+      onClick={() => switchMode("quick")}
+      className={`relative flex flex-col items-start rounded-2xl border-2 p-4 text-left transition-all ${
+        mode === "quick"
+          ? "border-primary bg-primary/5 shadow-sm ring-2 ring-primary/20"
+          : "border-border bg-card hover:border-primary/40 hover:bg-muted/30"
+      }`}
     >
-      <div className="mb-6 flex flex-wrap items-center gap-2 rounded-2xl border bg-muted/40 p-2">
-        <Button
-          variant={mode === "quick" ? "default" : "ghost"}
-          className="rounded-full"
-          onClick={() => switchMode("quick")}
-        >
-          Bài ngắn 20 câu
-        </Button>
-        <Button
-          variant={mode === "dass" ? "default" : "ghost"}
-          className="rounded-full"
-          onClick={() => switchMode("dass")}
-        >
-          Thang DASS-21 chuẩn
-        </Button>
-        <p className="ml-1 text-xs text-muted-foreground">
-          {mode === "quick"
-            ? "Nhanh, gọn — phù hợp tự nhìn lại hằng tuần."
-            : "Thang đo khoa học DASS-21 tách riêng mức Trầm cảm, Lo âu, Căng thẳng."}
-        </p>
+      <div className="flex w-full items-center justify-between">
+        <span className="text-base font-bold text-foreground">
+          📝 Bài tự đánh giá 20 câu
+        </span>
+        {mode === "quick" && (
+          <span className="rounded-full bg-primary px-2.5 py-0.5 text-xs font-semibold text-primary-foreground">
+            Đang chọn
+          </span>
+        )}
       </div>
+      <p className="mt-1 text-xs text-muted-foreground">
+        Khoảng 5 phút • Đánh giá tâm trạng tổng quát trong 2 tuần qua, thích hợp tự kiểm tra thường xuyên.
+      </p>
+    </button>
+
+    {/* Thẻ 2: Thang DASS-21 */}
+    <button
+      type="button"
+      onClick={() => switchMode("dass")}
+      className={`relative flex flex-col items-start rounded-2xl border-2 p-4 text-left transition-all ${
+        mode === "dass"
+          ? "border-primary bg-primary/5 shadow-sm ring-2 ring-primary/20"
+          : "border-border bg-card hover:border-primary/40 hover:bg-muted/30"
+      }`}
+    >
+      <div className="flex w-full items-center justify-between">
+        <span className="text-base font-bold text-foreground">
+          🔬 Thang DASS-21 chuẩn quốc tế
+        </span>
+        {mode === "dass" && (
+          <span className="rounded-full bg-primary px-2.5 py-0.5 text-xs font-semibold text-primary-foreground">
+            Đang chọn
+          </span>
+        )}
+      </div>
+      <p className="mt-1 text-xs text-muted-foreground">
+        Khoảng 7 phút • Thang đo khoa học phân tách 3 chỉ số riêng biệt: Trầm cảm, Lo âu và Căng thẳng.
+      </p>
+    </button>
+  </div>
+</div>
+
 
       <Card className="mb-6 border-accent bg-accent/30">
         <CardContent className="flex gap-3 pt-6 text-sm">
