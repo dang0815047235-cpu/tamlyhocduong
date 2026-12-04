@@ -1,7 +1,6 @@
 import { createFileRoute, Link, useNavigate } from "@tanstack/react-router";
 import { useEffect, useState } from "react";
 import { toast } from "sonner";
-import { HeartHandshake } from "lucide-react";
 import { supabase } from "@/integrations/supabase/client";
 import { useAuth } from "@/hooks/use-auth";
 import { Button } from "@/components/ui/button";
@@ -40,12 +39,42 @@ function AuthPage() {
   const [className, setClassName] = useState("");
   const [signupEmail, setSignupEmail] = useState("");
   const [signupPassword, setSignupPassword] = useState("");
-  const [signupRole, setSignupRole] = useState<"student" | "teacher">("student");
+  const [accountType, setAccountType] = useState<"student" | "teacher">("student");
   const [sentEmail, setSentEmail] = useState(false);
+
+  // Quên mật khẩu
+  const [forgotOpen, setForgotOpen] = useState(false);
+  const [forgotEmail, setForgotEmail] = useState("");
+  const [forgotSent, setForgotSent] = useState(false);
+
+  const handleForgotPassword = async (e: React.FormEvent) => {
+    e.preventDefault();
+    if (!forgotEmail) {
+      toast.error("Vui lòng nhập địa chỉ email của bạn");
+      return;
+    }
+    setBusy(true);
+    const { error } = await supabase.auth.resetPasswordForEmail(forgotEmail.trim(), {
+      redirectTo: `${window.location.origin}/dat-lai-mat-khau`,
+    });
+    setBusy(false);
+    if (error) {
+      toast.error(error.message);
+    } else {
+      setForgotSent(true);
+      toast.success("Đã gửi liên kết đặt lại mật khẩu về email của bạn!");
+    }
+  };
 
   useEffect(() => {
     if (!loading && user) {
-      void navigate({ to: isAdmin ? "/quan-tri" : role === "teacher" ? "/giao-vien" : "/tro-chuyen", replace: true });
+      if (isAdmin) {
+        void navigate({ to: "/quan-tri", replace: true });
+      } else if (role === "teacher") {
+        void navigate({ to: "/giao-vien", replace: true });
+      } else {
+        void navigate({ to: "/tro-chuyen", replace: true });
+      }
     }
   }, [user, role, isAdmin, loading, navigate]);
 
@@ -53,27 +82,21 @@ function AuthPage() {
     e.preventDefault();
     setBusy(true);
     const { error } = await supabase.auth.signInWithPassword({
-      email: loginEmail.includes("@") ? loginEmail.trim() : `${loginEmail.trim().toLowerCase()}@pvd.local`,
+      email: loginEmail.trim(),
       password: loginPassword,
     });
     setBusy(false);
     if (error) {
-      toast.error(
-        error.message.includes("Invalid login")
-          ? "Email hoặc mật khẩu chưa đúng."
-          : error.message.includes("confirm")
-            ? "Bạn cần mở email và bấm vào liên kết xác nhận trước khi đăng nhập."
-            : error.message,
-      );
-      return;
+      toast.error(error.message);
+    } else {
+      toast.success("Đăng nhập thành công!");
     }
-    toast.success("Đăng nhập thành công!");
   };
 
   const handleSignup = async (e: React.FormEvent) => {
     e.preventDefault();
-    if (signupPassword.length < 6) {
-      toast.error("Mật khẩu cần ít nhất 6 ký tự.");
+    if (!name.trim()) {
+      toast.error("Vui lòng nhập họ và tên.");
       return;
     }
     setBusy(true);
@@ -81,22 +104,21 @@ function AuthPage() {
       email: signupEmail.trim(),
       password: signupPassword,
       options: {
-        emailRedirectTo: window.location.origin,
-        data: { display_name: name.trim(), class_name: className.trim(), role: signupRole },
+        data: {
+          display_name: name.trim(),
+          class_name: accountType === "student" ? className.trim() : null,
+          account_type: accountType,
+        },
       },
     });
     setBusy(false);
     if (error) {
-      toast.error(
-        error.message.includes("already registered")
-          ? "Email này đã có tài khoản. Bạn hãy đăng nhập nhé."
-          : error.message,
-      );
+      toast.error(error.message);
       return;
     }
     if (!data.session) {
       setSentEmail(true);
-      toast.success("Đã gửi email xác nhận. Bạn hãy mở hộp thư và bấm vào liên kết.");
+      toast.success("Đã tạo tài khoản! Vui lòng kiểm tra email để xác nhận.");
     } else {
       toast.success("Tạo tài khoản thành công!");
     }
@@ -105,9 +127,11 @@ function AuthPage() {
   return (
     <div className="flex min-h-screen flex-col items-center justify-center bg-background px-4 py-10">
       <Link to="/" className="mb-6 flex items-center gap-2">
-        <span className="flex size-10 items-center justify-center rounded-2xl bg-primary text-primary-foreground">
-          <HeartHandshake className="size-5" />
-        </span>
+        <img
+          src="/logo.png"
+          alt="Logo trường"
+          className="size-10 rounded-xl object-contain bg-background"
+        />
         <span>
           <span className="block font-bold">Trợ lý tâm lý học đường</span>
           <span className="block text-xs text-muted-foreground">Trường THCS &amp; THPT Phạm Văn Đồng</span>
@@ -129,8 +153,8 @@ function AuthPage() {
                 Chúng tôi đã gửi một liên kết xác nhận tới <strong>{signupEmail}</strong>. Sau khi bấm vào liên
                 kết đó, bạn quay lại đây và đăng nhập.
               </p>
-              <Button variant="outline" onClick={() => setSentEmail(false)}>
-                Quay lại
+              <Button variant="outline" className="w-full" onClick={() => setSentEmail(false)}>
+                Quay lại màn hình đăng nhập
               </Button>
             </div>
           ) : (
@@ -141,89 +165,154 @@ function AuthPage() {
               </TabsList>
 
               <TabsContent value="login">
-                <form className="space-y-4 pt-4" onSubmit={handleLogin}>
-                  <div className="space-y-2">
-                    <Label htmlFor="login-email">Email hoặc tên đăng nhập</Label>
-                    <Input
-                      id="login-email"
-                      type="text"
-                      required
-                      value={loginEmail}
-                      onChange={(e) => setLoginEmail(e.target.value)}
-                      placeholder="email@vidu.com"
-                    />
-                  </div>
-                  <div className="space-y-2">
-                    <Label htmlFor="login-password">Mật khẩu</Label>
-                    <Input
-                      id="login-password"
-                      type="password"
-                      required
-                      value={loginPassword}
-                      onChange={(e) => setLoginPassword(e.target.value)}
-                    />
-                  </div>
-                  <Button type="submit" className="w-full" disabled={busy}>
-                    {busy ? "Đang xử lý..." : "Đăng nhập"}
-                  </Button>
-                  <button
-                    type="button"
-                    className="w-full text-center text-sm text-primary underline-offset-4 hover:underline"
-                    onClick={async () => {
-                      const email = loginEmail.trim();
-                      if (!email.includes("@") || email.endsWith("@pvd.local")) {
-                        toast.error("Bạn hãy nhập email đã đăng ký vào ô phía trên rồi bấm lại nhé.");
-                        return;
-                      }
-                      const { error } = await supabase.auth.resetPasswordForEmail(email, {
-                        redirectTo: `${window.location.origin}/dat-lai-mat-khau`,
-                      });
-                      if (error) toast.error("Chưa gửi được email. Bạn thử lại sau ít phút nhé.");
-                      else toast.success("Đã gửi liên kết đặt lại mật khẩu tới email của bạn.");
-                    }}
-                  >
-                    Quên mật khẩu?
-                  </button>
-                </form>
+                {forgotOpen ? (
+                  <form onSubmit={handleForgotPassword} className="mt-4 space-y-4">
+                    <div className="rounded-xl border border-border bg-muted/30 p-3 text-xs text-muted-foreground">
+                      Nhập địa chỉ email tài khoản của bạn. Hệ thống sẽ gửi một liên kết an toàn để bạn đặt lại mật khẩu mới.
+                    </div>
+                    {forgotSent ? (
+                      <div className="space-y-3 text-center text-sm">
+                        <p className="font-semibold text-primary">Đã gửi email khôi phục!</p>
+                        <p className="text-muted-foreground">
+                          Vui lòng kiểm tra hộp thư (cả mục Spam/Quảng cáo nếu có) và bấm vào liên kết trong email.
+                        </p>
+                        <Button
+                          type="button"
+                          variant="outline"
+                          className="w-full"
+                          onClick={() => {
+                            setForgotOpen(false);
+                            setForgotSent(false);
+                          }}
+                        >
+                          Quay lại đăng nhập
+                        </Button>
+                      </div>
+                    ) : (
+                      <>
+                        <div className="space-y-2">
+                          <Label htmlFor="forgot-email">Địa chỉ email</Label>
+                          <Input
+                            id="forgot-email"
+                            type="email"
+                            required
+                            value={forgotEmail}
+                            onChange={(e) => setForgotEmail(e.target.value)}
+                            placeholder="ban@gmail.com"
+                          />
+                        </div>
+                        <Button type="submit" className="w-full" disabled={busy}>
+                          {busy ? "Đang gửi..." : "Gửi liên kết đặt lại mật khẩu"}
+                        </Button>
+                        <button
+                          type="button"
+                          onClick={() => setForgotOpen(false)}
+                          className="w-full text-center text-xs text-muted-foreground hover:underline"
+                        >
+                          Hủy, quay lại đăng nhập
+                        </button>
+                      </>
+                    )}
+                  </form>
+                ) : (
+                  <form onSubmit={handleLogin} className="mt-4 space-y-4">
+                    <div className="space-y-2">
+                      <Label htmlFor="login-email">Email</Label>
+                      <Input
+                        id="login-email"
+                        type="email"
+                        required
+                        value={loginEmail}
+                        onChange={(e) => setLoginEmail(e.target.value)}
+                        placeholder="ban@gmail.com"
+                      />
+                    </div>
+                    <div className="space-y-2">
+                      <div className="flex items-center justify-between">
+                        <Label htmlFor="login-pass">Mật khẩu</Label>
+                        <button
+                          type="button"
+                          onClick={() => {
+                            setForgotOpen(true);
+                            setForgotSent(false);
+                            setForgotEmail(loginEmail);
+                          }}
+                          className="text-xs text-primary hover:underline"
+                        >
+                          Quên mật khẩu?
+                        </button>
+                      </div>
+                      <Input
+                        id="login-pass"
+                        type="password"
+                        required
+                        value={loginPassword}
+                        onChange={(e) => setLoginPassword(e.target.value)}
+                      />
+                    </div>
+                    <Button type="submit" className="w-full" disabled={busy}>
+                      {busy ? "Đang xử lý..." : "Đăng nhập"}
+                    </Button>
+                  </form>
+                )}
               </TabsContent>
 
               <TabsContent value="signup">
-                <form className="space-y-4 pt-4" onSubmit={handleSignup}>
-                  <div className="space-y-2">
-                    <Label htmlFor="name">Họ và tên</Label>
-                    <Input id="name" required value={name} onChange={(e) => setName(e.target.value)} />
-                  </div>
+                <form onSubmit={handleSignup} className="mt-4 space-y-4">
                   <div className="space-y-2">
                     <Label>Bạn là</Label>
                     <RadioGroup
-                      value={signupRole}
-                      onValueChange={(v) => setSignupRole(v as "student" | "teacher")}
-                      className="flex gap-4"
+                      value={accountType}
+                      onValueChange={(v) => setAccountType(v as "student" | "teacher")}
+                      className="grid grid-cols-2 gap-2"
                     >
-                      <label className="flex items-center gap-2 text-sm">
-                        <RadioGroupItem value="student" /> Học sinh
-                      </label>
-                      <label className="flex items-center gap-2 text-sm">
-                        <RadioGroupItem value="teacher" /> Giáo viên
-                      </label>
+                      <Label
+                        htmlFor="role-student"
+                        className="flex cursor-pointer items-center gap-2 rounded-xl border border-border p-3 text-sm hover:bg-secondary [&:has(:checked)]:border-primary [&:has(:checked)]:bg-primary/5"
+                      >
+                        <RadioGroupItem value="student" id="role-student" />
+                        <span>Học sinh</span>
+                      </Label>
+                      <Label
+                        htmlFor="role-teacher"
+                        className="flex cursor-pointer items-center gap-2 rounded-xl border border-border p-3 text-sm hover:bg-secondary [&:has(:checked)]:border-primary [&:has(:checked)]:bg-primary/5"
+                      >
+                        <RadioGroupItem value="teacher" id="role-teacher" />
+                        <span>Giáo viên</span>
+                      </Label>
                     </RadioGroup>
                   </div>
-                  {signupRole === "teacher" && (
-                    <p className="rounded-xl bg-secondary p-3 text-xs text-secondary-foreground">
-                      Tài khoản giáo viên cần được quản trị viên phê duyệt trước khi dùng các tính năng giáo viên.
-                    </p>
-                  )}
-                  {signupRole === "student" && (
+
+                  <div className="space-y-2">
+                    <Label htmlFor="signup-name">Họ và tên</Label>
+                    <Input
+                      id="signup-name"
+                      required
+                      value={name}
+                      onChange={(e) => setName(e.target.value)}
+                      placeholder="Nguyễn Văn A"
+                    />
+                  </div>
+
+                  {accountType === "student" && (
                     <div className="space-y-2">
-                      <Label htmlFor="class">Lớp</Label>
+                      <Label htmlFor="signup-class">Lớp (tùy chọn)</Label>
                       <Input
-                        id="class"
+                        id="signup-class"
                         value={className}
                         onChange={(e) => setClassName(e.target.value)}
-                        placeholder="Ví dụ: 10A2"
+                        placeholder="Ví dụ: 10A1"
                       />
                     </div>
                   )}
+
+                  {accountType === "teacher" && (
+                    <div className="rounded-xl border border-primary/30 bg-primary/5 p-3 text-xs text-primary">
+                      Tài khoản giáo viên sau khi tạo sẽ được quản trị viên duyệt trước khi có quyền tư vấn và xem
+                      báo cáo.
+                    </div>
+                  )}
+
                   <div className="space-y-2">
                     <Label htmlFor="signup-email">Email</Label>
                     <Input
@@ -232,21 +321,23 @@ function AuthPage() {
                       required
                       value={signupEmail}
                       onChange={(e) => setSignupEmail(e.target.value)}
+                      placeholder="tenban@gmail.com"
                     />
                   </div>
                   <div className="space-y-2">
-                    <Label htmlFor="signup-password">Mật khẩu</Label>
+                    <Label htmlFor="signup-pass">Mật khẩu</Label>
                     <Input
-                      id="signup-password"
+                      id="signup-pass"
                       type="password"
                       required
+                      minLength={6}
                       value={signupPassword}
                       onChange={(e) => setSignupPassword(e.target.value)}
-                      placeholder="Ít nhất 6 ký tự"
+                      placeholder="Tối thiểu 6 ký tự"
                     />
                   </div>
                   <Button type="submit" className="w-full" disabled={busy}>
-                    {busy ? "Đang xử lý..." : "Tạo tài khoản"}
+                    {busy ? "Đang tạo tài khoản..." : "Đăng ký"}
                   </Button>
                 </form>
               </TabsContent>
@@ -254,10 +345,6 @@ function AuthPage() {
           )}
         </CardContent>
       </Card>
-
-      <Link to="/" className="mt-6 text-sm text-muted-foreground underline-offset-4 hover:underline">
-        Quay về trang chủ
-      </Link>
     </div>
   );
 }
