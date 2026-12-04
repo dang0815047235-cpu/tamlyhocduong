@@ -114,6 +114,7 @@ function QuizPage() {
           ? "Thang DASS-21 chuẩn khoa học gồm 21 câu, mất khoảng 7 phút. Hãy chọn phương án đúng nhất với bạn trong tuần gần đây."
           : "Hãy chọn phương án đúng nhất với bạn trong hai tuần gần đây. Bài gồm 20 câu, mất khoảng 5 phút."
       }
+    >
     {/* Bộ chọn 2 bài kiểm tra thiết kế dạng thẻ to rõ */}
 <div className="mb-6 space-y-2">
   <p className="text-sm font-semibold text-foreground">
