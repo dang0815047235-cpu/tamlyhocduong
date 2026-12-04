@@ -63,17 +63,29 @@ export function AppHeader() {
           </Link>
 
           <nav className="ml-auto hidden items-center gap-1 lg:flex">
-            {links.map((l) => (
-              <Link
-                key={l.to}
-                to={l.to}
-                className="rounded-full px-3 py-1.5 text-sm font-medium text-muted-foreground transition-colors hover:bg-secondary hover:text-foreground"
-                activeProps={{ className: "bg-secondary text-foreground" }}
-                activeOptions={{ exact: l.to === "/" }}
-              >
-                {l.label}
-              </Link>
-            ))}
+  {/* Nút Hướng dẫn đặt đầu tiên, trước Trang chủ */}
+  <button
+    type="button"
+    onClick={() => setGuideOpen(true)}
+    className="inline-flex items-center gap-1.5 rounded-full bg-primary/10 px-3.5 py-1.5 text-sm font-semibold text-primary transition-colors hover:bg-primary/20"
+  >
+    <HelpCircle className="size-4" />
+    <span>Hướng dẫn</span>
+  </button>
+
+  {links.map((l) => (
+    <Link
+      key={l.to}
+      to={l.to}
+      className="rounded-full px-3 py-1.5 text-sm font-medium text-muted-foreground transition-colors hover:bg-secondary hover:text-foreground"
+      activeProps={{ className: "bg-secondary text-foreground" }}
+      activeOptions={{ exact: l.to === "/" }}
+    >
+      {l.label}
+    </Link>
+  ))}
+</nav>
+
 
             <button
               type="button"
