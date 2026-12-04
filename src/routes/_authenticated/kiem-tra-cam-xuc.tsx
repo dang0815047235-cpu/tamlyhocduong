@@ -115,63 +115,37 @@ function QuizPage() {
           : "Hãy chọn phương án đúng nhất với bạn trong hai tuần gần đây. Bài gồm 20 câu, mất khoảng 5 phút."
       }
     >
-    {/* Bộ chọn 2 bài kiểm tra thiết kế dạng thẻ to rõ */}
-<div className="mb-6 space-y-2">
-  <p className="text-sm font-semibold text-foreground">
-    Chọn bài kiểm tra phù hợp với bạn:
-  </p>
-  <div className="grid grid-cols-1 gap-3 sm:grid-cols-2">
-    {/* Thẻ 1: Bài ngắn 20 câu */}
-    <button
-      type="button"
-      onClick={() => switchMode("quick")}
-      className={`relative flex flex-col items-start rounded-2xl border-2 p-4 text-left transition-all ${
-        mode === "quick"
-          ? "border-primary bg-primary/5 shadow-sm ring-2 ring-primary/20"
-          : "border-border bg-card hover:border-primary/40 hover:bg-muted/30"
-      }`}
-    >
-      <div className="flex w-full items-center justify-between">
-        <span className="text-base font-bold text-foreground">
-          📝 Bài tự đánh giá 20 câu
-        </span>
-        {mode === "quick" && (
-          <span className="rounded-full bg-primary px-2.5 py-0.5 text-xs font-semibold text-primary-foreground">
-            Đang chọn
-          </span>
-        )}
+      <div className="mb-6 space-y-2">
+        <p className="text-sm font-semibold text-foreground">Chọn bài kiểm tra phù hợp với bạn:</p>
+        <div className="grid grid-cols-1 gap-3 sm:grid-cols-2">
+          <Button
+            type="button"
+            variant="outline"
+            aria-pressed={mode === "quick"}
+            onClick={() => switchMode("quick")}
+            className="h-auto w-full flex-col items-start justify-center gap-2 whitespace-normal py-4 text-left"
+          >
+            <span className="font-bold">📝 Bài tự đánh giá 20 câu</span>
+            <span className="text-xs font-normal text-muted-foreground">
+              Khoảng 5 phút • Đánh giá tâm trạng trong 2 tuần qua.
+            </span>
+            {mode === "quick" && <span className="text-xs font-semibold text-primary">Đang chọn</span>}
+          </Button>
+          <Button
+            type="button"
+            variant="outline"
+            aria-pressed={mode === "dass"}
+            onClick={() => switchMode("dass")}
+            className="h-auto w-full flex-col items-start justify-center gap-2 whitespace-normal py-4 text-left"
+          >
+            <span className="font-bold">🔬 Thang DASS-21 chuẩn quốc tế</span>
+            <span className="text-xs font-normal text-muted-foreground">
+              Khoảng 7 phút • Đánh giá Trầm cảm, Lo âu và Căng thẳng.
+            </span>
+            {mode === "dass" && <span className="text-xs font-semibold text-primary">Đang chọn</span>}
+          </Button>
+        </div>
       </div>
-      <p className="mt-1 text-xs text-muted-foreground">
-        Khoảng 5 phút • Đánh giá tâm trạng tổng quát trong 2 tuần qua, thích hợp tự kiểm tra thường xuyên.
-      </p>
-    </button>
-
-    {/* Thẻ 2: Thang DASS-21 */}
-    <button
-      type="button"
-      onClick={() => switchMode("dass")}
-      className={`relative flex flex-col items-start rounded-2xl border-2 p-4 text-left transition-all ${
-        mode === "dass"
-          ? "border-primary bg-primary/5 shadow-sm ring-2 ring-primary/20"
-          : "border-border bg-card hover:border-primary/40 hover:bg-muted/30"
-      }`}
-    >
-      <div className="flex w-full items-center justify-between">
-        <span className="text-base font-bold text-foreground">
-          🔬 Thang DASS-21 chuẩn quốc tế
-        </span>
-        {mode === "dass" && (
-          <span className="rounded-full bg-primary px-2.5 py-0.5 text-xs font-semibold text-primary-foreground">
-            Đang chọn
-          </span>
-        )}
-      </div>
-      <p className="mt-1 text-xs text-muted-foreground">
-        Khoảng 7 phút • Thang đo khoa học phân tách 3 chỉ số riêng biệt: Trầm cảm, Lo âu và Căng thẳng.
-      </p>
-    </button>
-  </div>
-</div>
 
 
       <Card className="mb-6 border-accent bg-accent/30">

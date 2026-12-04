@@ -84,17 +84,6 @@ export function AppHeader() {
       {l.label}
     </Link>
   ))}
-</nav>
-
-
-            <button
-              type="button"
-              onClick={() => setGuideOpen(true)}
-              className="inline-flex items-center gap-1.5 rounded-full px-3 py-1.5 text-sm font-medium text-muted-foreground transition-colors hover:bg-secondary hover:text-foreground"
-            >
-              <HelpCircle className="size-4 text-primary" />
-              <span>Hướng dẫn</span>
-            </button>
           </nav>
 
           <div className="ml-auto flex items-center gap-2 lg:ml-2">
